@@ -1,0 +1,37 @@
+# Internal DNS zone "corp" - served by dns.corp (10.1.1.53, 2001:db8:1:1::53)
+# Edit live: the DNS server reloads this file within a few seconds.
+# AAAA records are served only after ./ipv6-live.sh on (course Lab 5).
+# IPv4 lines give A records, IPv6 lines AAAA records.
+
+# HQ
+10.1.1.1             hq-gw.corp
+2001:db8:1:1::1      hq-gw.corp
+10.1.1.10            erp.corp intranet.corp
+2001:db8:1:1::10     erp.corp intranet.corp
+10.1.1.53            dns.corp
+2001:db8:1:1::53     dns.corp
+10.1.1.50            noc-probe.corp
+2001:db8:1:1::50     noc-probe.corp
+
+# DMZ (public addresses, same answer inside and outside)
+192.0.2.80           www.corp
+2001:db8:1:80::80    www.corp
+
+# Factory
+10.1.2.1             factory-gw.corp
+2001:db8:1:2::1      factory-gw.corp
+10.1.2.10            mes.corp
+2001:db8:1:2::10     mes.corp
+
+# Warehouse
+10.1.3.1             warehouse-gw.corp
+2001:db8:1:3::1      warehouse-gw.corp
+10.1.3.10            wms.corp
+2001:db8:1:3::10     wms.corp
+
+# "Internet" (normally public DNS, kept here so the lab needs no outside DNS)
+# carrier (shipment booking, tracking) and supplier
+203.0.113.10         carrier.example.net shop.example.net
+2001:db8:200:203::10 carrier.example.net shop.example.net
+198.51.100.10        supplier.example.net api.example.net
+2001:db8:200:198::10 supplier.example.net api.example.net

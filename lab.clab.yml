@@ -1,0 +1,644 @@
+# Routing lab: a company with HQ, factory and distribution warehouse + a small internet
+# All routers FRR (runs on x86 and ARM)
+# Routers start IPv4-only; hosts, servers, DNS and Zabbix are IPv6-ready (Lab 5 =
+# IPv6 on the routers, then ./ipv6-live.sh on). The internet (isp, isp2, transit,
+# cloud) is instructor-owned; students see it only through the looking glass
+# (:8081) and the uptime monitor (:8082).
+#
+# History (the "bad" static start state):
+#   HQ was connected to Factory, Factory to Warehouse. Static routes follow
+#   that chain. Later a direct HQ-Warehouse p2p link was installed: it is up
+#   and addressed but no route uses it.
+#
+#   cloud (AS65200) ------- transit (AS65100)        (--- transit, === peering)
+#   web-shop, web-api,      /               \
+#   Gatus  \\              /                 \
+#        isp (AS65000) ========== isp2 (AS65002) --- customers (broadband)
+#          |                                |
+#          | eBGP (Lab 3)                   | eBGP (Lab 4)
+#          |                                |
+#   HQ LAN - HQ (AS65001) ------------- Factory - Factory LAN (mes)
+#  erp dns   |  \    (old chain)          /      assembly     
+#  zbx-srv  DMZ  \ p2p up, NOT used      /
+#          (www)  \....... Warehouse ---/
+#                           |   distribution
+#                     Warehouse LAN (wms)
+#   HQ: PAT + zone firewall (Factory too, for its own uplink).
+#
+# Company public space: 192.0.2.0/24 (PAT on hq, DMZ 192.0.2.64/27) and 2001:db8:1::/48.
+#
+# 1) Deploy (web UI or containerlab deploy). Routers boot in the static start state,
+#    the zbx-setup node configures Zabbix (docker logs clab-course-zbx-setup).
+# 2) ./start-lab.sh     CLI alternative: deploy and wait until Zabbix is ready
+# 3) ./apply-config.sh start   reset the three company routers to the start state
+# 4) Zabbix :8080 (Admin / zabbix)   Looking glass :8081   Gatus :8082
+
+name: course
+
+mgmt:
+  network: clab          # containerlab default mgmt network (172.20.20.0/24)
+  ipv4-subnet: 172.20.20.0/24
+
+topology:
+  kinds:
+    linux:
+      cap-add: [NET_ADMIN]
+
+  nodes:
+    # --- Company routers (AS65001, 10.1.0.0/16) ---
+    hq:
+      kind: linux
+      labels:
+        graph-icon: pe
+      image: quay.io/frrouting/frr:10.2.1
+      mgmt-ipv4: 172.20.20.11
+      sysctls:
+        net.ipv4.ip_forward: 1
+        net.ipv6.conf.all.forwarding: 1
+        net.ipv4.conf.all.rp_filter: 0
+        net.ipv4.conf.default.rp_filter: 0
+      binds:
+        - configs/frr/daemons:/etc/frr/daemons
+        - configs/start/hq.conf:/etc/frr/start.conf:ro
+        - services/checks:/checks:ro
+        - configs/frr/snmp-setup.sh:/snmp-setup.sh:ro
+        - configs/frr/edge-setup.sh:/edge-setup.sh:ro
+        - configs/frr/hq-edge.nft:/etc/edge.nft:ro
+        - configs/frr/edge-common.nft:/etc/edge-common.nft:ro
+      exec:
+        # SNMP agent for Zabbix; needs internet via mgmt, so before the route delete
+        - sh /snmp-setup.sh
+        # company edge: PAT + zone firewall inside/DMZ/internet (nftables), also needs internet for apk
+        - sh /edge-setup.sh
+        # remove Docker's default route via the mgmt network: lab routing must not leak out eth0
+        - ip route del default
+        - touch /etc/frr/vtysh.conf
+        # load the static-routing start state
+        - sh -c "sleep 3; vtysh -f /etc/frr/start.conf"
+    factory:
+      kind: linux
+      labels:
+        graph-icon: pe
+      image: quay.io/frrouting/frr:10.2.1
+      mgmt-ipv4: 172.20.20.12
+      sysctls:
+        net.ipv4.ip_forward: 1
+        net.ipv6.conf.all.forwarding: 1
+        net.ipv4.conf.all.rp_filter: 0
+        net.ipv4.conf.default.rp_filter: 0
+      binds:
+        - configs/frr/daemons:/etc/frr/daemons
+        - configs/start/factory.conf:/etc/frr/start.conf:ro
+        - services/checks:/checks:ro
+        - configs/frr/snmp-setup.sh:/snmp-setup.sh:ro
+        - configs/frr/edge-setup.sh:/edge-setup.sh:ro
+        - configs/frr/factory-edge.nft:/etc/edge.nft:ro
+        - configs/frr/edge-common.nft:/etc/edge-common.nft:ro
+      exec:
+        # SNMP agent for Zabbix; needs internet via mgmt, so before the route delete
+        - sh /snmp-setup.sh
+        # second company edge (uplink eth4 to isp2, Lab 4): PAT + zone firewall
+        - sh /edge-setup.sh
+        # remove Docker's default route via the mgmt network: lab routing must not leak out eth0
+        - ip route del default
+        - touch /etc/frr/vtysh.conf
+        # load the static-routing start state
+        - sh -c "sleep 3; vtysh -f /etc/frr/start.conf"
+    warehouse:
+      kind: linux
+      labels:
+        graph-icon: pe
+      image: quay.io/frrouting/frr:10.2.1
+      mgmt-ipv4: 172.20.20.13
+      sysctls:
+        net.ipv4.ip_forward: 1
+        net.ipv6.conf.all.forwarding: 1
+      binds:
+        - configs/frr/daemons:/etc/frr/daemons
+        - configs/start/warehouse.conf:/etc/frr/start.conf:ro
+        - services/checks:/checks:ro
+        - configs/frr/snmp-setup.sh:/snmp-setup.sh:ro
+      exec:
+        # SNMP agent for Zabbix; needs internet via mgmt, so before the route delete
+        - sh /snmp-setup.sh
+        # remove Docker's default route via the mgmt network: lab routing must not leak out eth0
+        - ip route del default
+        - touch /etc/frr/vtysh.conf
+        # load the static-routing start state
+        - sh -c "sleep 3; vtysh -f /etc/frr/start.conf"
+
+    # --- The internet - instructor-owned, students use the looking glass ---
+    isp:
+      kind: linux
+      labels:
+        graph-icon: cloud
+      image: quay.io/frrouting/frr:10.2.1
+      mgmt-ipv4: 172.20.20.20
+      sysctls:
+        net.ipv4.ip_forward: 1
+        net.ipv6.conf.all.forwarding: 1
+      binds:
+        - configs/frr/daemons:/etc/frr/daemons
+        - configs/isp/isp.conf:/etc/frr/frr.conf
+        - configs/frr/snmp-setup.sh:/snmp-setup.sh:ro
+      exec:
+        # SNMP agent for Zabbix; needs internet via mgmt, so before the route delete
+        - sh /snmp-setup.sh
+        # remove Docker's default route via the mgmt network: lab routing must not leak out eth0
+        - ip route del default
+        - touch /etc/frr/vtysh.conf
+
+    isp2:                 # second ISP AS65002 (Lab 4: factory uplink), broadband customers
+      kind: linux
+      labels:
+        graph-icon: cloud
+      image: quay.io/frrouting/frr:10.2.1
+      mgmt-ipv4: 172.20.20.21
+      sysctls:
+        net.ipv4.ip_forward: 1
+        net.ipv6.conf.all.forwarding: 1
+      binds:
+        - configs/frr/daemons:/etc/frr/daemons
+        - configs/isp2/isp2.conf:/etc/frr/frr.conf
+      exec:
+        - ip route del default
+        - touch /etc/frr/vtysh.conf
+    transit:                 # transit backbone AS65100, sells transit to isp and isp2
+      kind: linux
+      labels:
+        graph-icon: cloud
+      image: quay.io/frrouting/frr:10.2.1
+      mgmt-ipv4: 172.20.20.22
+      sysctls:
+        net.ipv4.ip_forward: 1
+        net.ipv6.conf.all.forwarding: 1
+      binds:
+        - configs/frr/daemons:/etc/frr/daemons
+        - configs/transit/transit.conf:/etc/frr/frr.conf
+      exec:
+        - ip route del default
+        - touch /etc/frr/vtysh.conf
+    cloud:                 # cloud/hosting AS65200: carrier, supplier, Gatus; transit customer, peers with isp
+      kind: linux
+      labels:
+        graph-icon: cloud
+      image: quay.io/frrouting/frr:10.2.1
+      mgmt-ipv4: 172.20.20.23
+      sysctls:
+        net.ipv4.ip_forward: 1
+        net.ipv6.conf.all.forwarding: 1
+      binds:
+        - configs/frr/daemons:/etc/frr/daemons
+        - configs/cloud/cloud.conf:/etc/frr/frr.conf
+      exec:
+        - ip route del default
+        - touch /etc/frr/vtysh.conf
+
+    looking-glass:           # http://localhost:8081
+      kind: linux
+      labels:
+        graph-icon: server
+      image: python:3.12-alpine
+      mgmt-ipv4: 172.20.20.50
+      ports:
+        - 8081:8000
+      env:
+        LG_ROUTERS: isp=clab-course-isp,isp2=clab-course-isp2,transit=clab-course-transit
+      binds:
+        - looking-glass:/lg:ro
+        - /var/run/docker.sock:/var/run/docker.sock
+      cmd: python3 /lg/lg.py
+
+    # --- Site LAN switches: each is a container running a Linux bridge ---
+    # Self-contained: nothing to create on the host.
+    lan-hq:                # L2 switch for 10.1.1.0/24 (Linux bridge inside a container)
+      kind: linux
+      labels:
+        graph-icon: switch
+      image: nicolaka/netshoot      # multi-arch (amd64 + arm64)
+      cmd: sleep infinity
+      exec:
+        - ip link add br0 type bridge
+        - sh -c 'for i in eth1 eth2 eth3 eth4 eth5 eth6; do ip link set $i master br0; ip link set $i up; done'
+        - ip link set br0 up
+    dmz:                   # L2 switch for the DMZ 192.0.2.64/27, 2001:db8:1:80::/64
+      kind: linux
+      labels:
+        graph-icon: switch
+      image: nicolaka/netshoot
+      cmd: sleep infinity
+      exec:
+        - ip link add br0 type bridge
+        - sh -c 'for i in eth1 eth2; do ip link set $i master br0; ip link set $i up; done'
+        - ip link set br0 up
+    lan-factory:                # L2 switch for 10.1.2.0/24 (Linux bridge inside a container)
+      kind: linux
+      labels:
+        graph-icon: switch
+      image: nicolaka/netshoot      # multi-arch (amd64 + arm64)
+      cmd: sleep infinity
+      exec:
+        - ip link add br0 type bridge
+        - sh -c 'for i in eth1 eth2 eth3 eth4 eth5; do ip link set $i master br0; ip link set $i up; done'
+        - ip link set br0 up
+    lan-warehouse:                # L2 switch for 10.1.3.0/24 (Linux bridge inside a container)
+      kind: linux
+      labels:
+        graph-icon: switch
+      image: nicolaka/netshoot      # multi-arch (amd64 + arm64)
+      cmd: sleep infinity
+      exec:
+        - ip link add br0 type bridge
+        - sh -c 'for i in eth1 eth2 eth3 eth4; do ip link set $i master br0; ip link set $i up; done'
+        - ip link set br0 up
+    # --- HQ LAN 10.1.1.0/24, 2001:db8:1:1::/64: users + servers ---
+    pc-hq1:
+      kind: linux
+      labels:
+        graph-icon: client
+      image: nicolaka/netshoot      # multi-arch (amd64 + arm64)
+      cmd: sleep infinity
+      binds:
+        - services/traffic:/services/traffic:ro
+      mgmt-ipv4: 172.20.20.31
+      exec:
+        - ip addr add 10.1.1.11/24 dev eth1
+        - ip -6 addr add 2001:db8:1:1::11/64 dev eth1
+        - ip route replace default via 10.1.1.1
+        - ip -6 route replace default via 2001:db8:1:1::1
+        - sh -c 'printf "nameserver 10.1.1.53\nsearch corp\n" > /etc/resolv.conf'
+        # background user traffic (services/traffic/mode: off|low|normal|heavy)
+        - sh -c 'nohup setsid sh /services/traffic/traffic.sh hq-pc >/dev/null 2>&1 &'
+    pc-hq2:
+      kind: linux
+      labels:
+        graph-icon: client
+      image: nicolaka/netshoot      # multi-arch (amd64 + arm64)
+      cmd: sleep infinity
+      binds:
+        - services/traffic:/services/traffic:ro
+      mgmt-ipv4: 172.20.20.32
+      exec:
+        - ip addr add 10.1.1.12/24 dev eth1
+        - ip -6 addr add 2001:db8:1:1::12/64 dev eth1
+        - ip route replace default via 10.1.1.1
+        - ip -6 route replace default via 2001:db8:1:1::1
+        - sh -c 'printf "nameserver 10.1.1.53\nsearch corp\n" > /etc/resolv.conf'
+        # background user traffic (services/traffic/mode: off|low|normal|heavy)
+        - sh -c 'nohup setsid sh /services/traffic/traffic.sh hq-pc >/dev/null 2>&1 &'
+    erp:   # ERP, erp.corp
+      kind: linux
+      labels:
+        graph-icon: server
+      image: python:3.12-alpine
+      binds:
+        - services/bizapp:/bizapp:ro
+        - services/erp/www:/srv/www:ro
+      mgmt-ipv4: 172.20.20.41
+      cmd: python3 /bizapp/bizapp.py erp
+      exec:
+        - ip addr add 10.1.1.10/24 dev eth1
+        - ip -6 addr add 2001:db8:1:1::10/64 dev eth1
+        - ip route replace default via 10.1.1.1
+        - ip -6 route replace default via 2001:db8:1:1::1
+        - sh -c 'printf "nameserver 10.1.1.53\nsearch corp\n" > /etc/resolv.conf'
+        - sh -c 'mkdir -p /var/www && cp -r /srv/www/. /var/www/'
+        - sh -c 'mkdir -p /var/www/bulk && dd if=/dev/urandom of=/var/www/bulk/5M.bin bs=1M count=5 2>/dev/null && dd if=/dev/urandom of=/var/www/bulk/2M.bin bs=1M count=2 2>/dev/null'
+    dns:   # internal DNS, zone corp (services/dns/hosts)
+      kind: linux
+      labels:
+        graph-icon: server
+      image: python:3.12-alpine
+      binds:
+        - services/dns:/services/dns:ro
+      cmd: python3 /services/dns/dns.py
+      mgmt-ipv4: 172.20.20.44
+      exec:
+        - ip addr add 10.1.1.53/24 dev eth1
+        - ip -6 addr add 2001:db8:1:1::53/64 dev eth1
+        - ip route replace default via 10.1.1.1
+        - ip -6 route replace default via 2001:db8:1:1::1
+        - sh -c 'printf "nameserver 10.1.1.53\nsearch corp\n" > /etc/resolv.conf'
+    www:   # public web site in the DMZ: real public addresses, no NAT
+      kind: linux
+      labels:
+        graph-icon: server
+      image: python:3.12-alpine
+      binds:
+        - services/bizapp:/bizapp:ro
+        - services/www/www:/srv/www:ro
+      mgmt-ipv4: 172.20.20.47
+      cmd: python3 /bizapp/bizapp.py www
+      exec:
+        - ip addr add 192.0.2.80/27 dev eth1
+        - ip -6 addr add 2001:db8:1:80::80/64 dev eth1
+        - ip route replace default via 192.0.2.65
+        - ip -6 route replace default via 2001:db8:1:80::1
+        - sh -c 'printf "nameserver 10.1.1.53\nsearch corp\n" > /etc/resolv.conf'
+        - sh -c 'mkdir -p /var/www && cp -r /srv/www/. /var/www/'
+        - sh -c 'mkdir -p /var/www/bulk'
+
+    # --- Factory LAN 10.1.2.0/24, 2001:db8:1:2::/64 ---
+    pc-factory1:
+      kind: linux
+      labels:
+        graph-icon: client
+      image: nicolaka/netshoot      # multi-arch (amd64 + arm64)
+      cmd: sleep infinity
+      binds:
+        - services/traffic:/services/traffic:ro
+      mgmt-ipv4: 172.20.20.33
+      exec:
+        - ip addr add 10.1.2.11/24 dev eth1
+        - ip -6 addr add 2001:db8:1:2::11/64 dev eth1
+        - ip route replace default via 10.1.2.1
+        - ip -6 route replace default via 2001:db8:1:2::1
+        - sh -c 'printf "nameserver 10.1.1.53\nsearch corp\n" > /etc/resolv.conf'
+        # background user traffic (services/traffic/mode: off|low|normal|heavy)
+        - sh -c 'nohup setsid sh /services/traffic/traffic.sh factory-pc >/dev/null 2>&1 &'
+    pc-factory2:
+      kind: linux
+      labels:
+        graph-icon: client
+      image: nicolaka/netshoot      # multi-arch (amd64 + arm64)
+      cmd: sleep infinity
+      binds:
+        - services/traffic:/services/traffic:ro
+      mgmt-ipv4: 172.20.20.34
+      exec:
+        - ip addr add 10.1.2.12/24 dev eth1
+        - ip -6 addr add 2001:db8:1:2::12/64 dev eth1
+        - ip route replace default via 10.1.2.1
+        - ip -6 route replace default via 2001:db8:1:2::1
+        - sh -c 'printf "nameserver 10.1.1.53\nsearch corp\n" > /etc/resolv.conf'
+        # background user traffic (services/traffic/mode: off|low|normal|heavy)
+        - sh -c 'nohup setsid sh /services/traffic/traffic.sh factory-pc >/dev/null 2>&1 &'
+    pc-factory3:
+      kind: linux
+      labels:
+        graph-icon: client
+      image: nicolaka/netshoot      # multi-arch (amd64 + arm64)
+      cmd: sleep infinity
+      binds:
+        - services/traffic:/services/traffic:ro
+      mgmt-ipv4: 172.20.20.35
+      exec:
+        - ip addr add 10.1.2.13/24 dev eth1
+        - ip -6 addr add 2001:db8:1:2::13/64 dev eth1
+        - ip route replace default via 10.1.2.1
+        - ip -6 route replace default via 2001:db8:1:2::1
+        - sh -c 'printf "nameserver 10.1.1.53\nsearch corp\n" > /etc/resolv.conf'
+        # background user traffic (services/traffic/mode: off|low|normal|heavy)
+        - sh -c 'nohup setsid sh /services/traffic/traffic.sh factory-pc >/dev/null 2>&1 &'
+    mes:   # manufacturing execution system, mes.corp
+      kind: linux
+      labels:
+        graph-icon: server
+      image: python:3.12-alpine
+      binds:
+        - services/bizapp:/bizapp:ro
+        - services/traffic:/services/traffic:ro
+        - services/mes/www:/srv/www:ro
+      mgmt-ipv4: 172.20.20.45
+      cmd: python3 /bizapp/bizapp.py mes
+      exec:
+        - ip addr add 10.1.2.10/24 dev eth1
+        - ip -6 addr add 2001:db8:1:2::10/64 dev eth1
+        - ip route replace default via 10.1.2.1
+        - ip -6 route replace default via 2001:db8:1:2::1
+        - sh -c 'printf "nameserver 10.1.1.53\nsearch corp\n" > /etc/resolv.conf'
+        - sh -c 'mkdir -p /var/www && cp -r /srv/www/. /var/www/'
+        - sh -c 'mkdir -p /var/www/bulk'
+        # background user traffic (services/traffic/mode: off|low|normal|heavy)
+        - sh -c 'nohup setsid sh /services/traffic/traffic.sh mes >/dev/null 2>&1 &'
+
+    # --- Warehouse LAN 10.1.3.0/24, 2001:db8:1:3::/64 ---
+    pc-wh1:
+      kind: linux
+      labels:
+        graph-icon: client
+      image: nicolaka/netshoot      # multi-arch (amd64 + arm64)
+      cmd: sleep infinity
+      binds:
+        - services/traffic:/services/traffic:ro
+      mgmt-ipv4: 172.20.20.36
+      exec:
+        - ip addr add 10.1.3.11/24 dev eth1
+        - ip -6 addr add 2001:db8:1:3::11/64 dev eth1
+        - ip route replace default via 10.1.3.1
+        - ip -6 route replace default via 2001:db8:1:3::1
+        - sh -c 'printf "nameserver 10.1.1.53\nsearch corp\n" > /etc/resolv.conf'
+        # background user traffic (services/traffic/mode: off|low|normal|heavy)
+        - sh -c 'nohup setsid sh /services/traffic/traffic.sh wh-pc >/dev/null 2>&1 &'
+    pc-wh2:
+      kind: linux
+      labels:
+        graph-icon: client
+      image: nicolaka/netshoot      # multi-arch (amd64 + arm64)
+      cmd: sleep infinity
+      binds:
+        - services/traffic:/services/traffic:ro
+      mgmt-ipv4: 172.20.20.37
+      exec:
+        - ip addr add 10.1.3.12/24 dev eth1
+        - ip -6 addr add 2001:db8:1:3::12/64 dev eth1
+        - ip route replace default via 10.1.3.1
+        - ip -6 route replace default via 2001:db8:1:3::1
+        - sh -c 'printf "nameserver 10.1.1.53\nsearch corp\n" > /etc/resolv.conf'
+        # background user traffic (services/traffic/mode: off|low|normal|heavy)
+        - sh -c 'nohup setsid sh /services/traffic/traffic.sh wh-pc >/dev/null 2>&1 &'
+    wms:   # warehouse management system, wms.corp
+      kind: linux
+      labels:
+        graph-icon: server
+      image: python:3.12-alpine
+      binds:
+        - services/bizapp:/bizapp:ro
+        - services/traffic:/services/traffic:ro
+        - services/wms/www:/srv/www:ro
+      mgmt-ipv4: 172.20.20.46
+      cmd: python3 /bizapp/bizapp.py wms
+      exec:
+        - ip addr add 10.1.3.10/24 dev eth1
+        - ip -6 addr add 2001:db8:1:3::10/64 dev eth1
+        - ip route replace default via 10.1.3.1
+        - ip -6 route replace default via 2001:db8:1:3::1
+        - sh -c 'printf "nameserver 10.1.1.53\nsearch corp\n" > /etc/resolv.conf'
+        - sh -c 'mkdir -p /var/www && cp -r /srv/www/. /var/www/'
+        - sh -c 'mkdir -p /var/www/bulk && dd if=/dev/urandom of=/var/www/bulk/2M.bin bs=1M count=2 2>/dev/null'
+        # background user traffic (services/traffic/mode: off|low|normal|heavy)
+        - sh -c 'nohup setsid sh /services/traffic/traffic.sh wms >/dev/null 2>&1 &'
+
+    # --- "Internet" services in the cloud (AS65200) ---
+    web-shop:   # "internet": carrier (carrier.example.net), shipment API
+      kind: linux
+      labels:
+        graph-icon: server
+      image: python:3.12-alpine
+      binds:
+        - services/bizapp:/bizapp:ro
+      mgmt-ipv4: 172.20.20.42
+      cmd: python3 /bizapp/bizapp.py carrier
+      exec:
+        - ip addr add 203.0.113.10/24 dev eth1
+        - ip -6 addr add 2001:db8:200:203::10/64 dev eth1
+        - ip route replace default via 203.0.113.1
+        - ip -6 route replace default via 2001:db8:200:203::1
+        - sh -c 'mkdir -p /var/www && echo "<h1>Carrier</h1><p>Shipment booking and tracking API.</p>" > /var/www/index.html'
+        - sh -c 'mkdir -p /var/www/bulk && dd if=/dev/urandom of=/var/www/bulk/5M.bin bs=1M count=5 2>/dev/null'
+    web-api:    # "internet": supplier (supplier.example.net), purchase orders
+      kind: linux
+      labels:
+        graph-icon: server
+      image: python:3.12-alpine
+      binds:
+        - services/bizapp:/bizapp:ro
+      mgmt-ipv4: 172.20.20.43
+      cmd: python3 /bizapp/bizapp.py supplier
+      exec:
+        - ip addr add 198.51.100.10/24 dev eth1
+        - ip -6 addr add 2001:db8:200:198::10/64 dev eth1
+        - ip route replace default via 198.51.100.1
+        - ip -6 route replace default via 2001:db8:200:198::1
+        - sh -c 'mkdir -p /var/www && echo "<h1>Supplier</h1><p>Components. Purchase order API.</p>" > /var/www/index.html'
+
+    # --- Internet users: consumers and dealers on isp2's broadband ---
+    customers:
+      kind: linux
+      labels:
+        graph-icon: client
+      image: nicolaka/netshoot
+      cmd: sleep infinity
+      binds:
+        - services/traffic:/services/traffic:ro
+      mgmt-ipv4: 172.20.20.49
+      exec:
+        - ip addr add 198.18.2.10/24 dev eth1
+        - ip -6 addr add 2001:db8:2:2::10/64 dev eth1
+        - ip route replace default via 198.18.2.1
+        - ip -6 route replace default via 2001:db8:2:2::1
+        # public DNS stand-in: the shop's public name (A + AAAA)
+        - sh -c 'printf "192.0.2.80 www.shop.example\n2001:db8:1:80::80 www.shop.example\n" >> /etc/hosts'
+        - sh -c 'nohup setsid sh /services/traffic/traffic.sh customer >/dev/null 2>&1 &'
+
+    # --- Outside-in monitoring, hosted in the cloud: Gatus (http://localhost:8082) ---
+    # The gatus image has no shell, so a netshoot sidecar owns the network
+    # namespace (link + routes) and gatus joins it.
+    uptime:
+      kind: linux
+      labels:
+        graph-icon: server
+      image: nicolaka/netshoot      # multi-arch (amd64 + arm64)
+      cmd: sleep infinity
+      mgmt-ipv4: 172.20.20.48
+      ports:
+        - 8082:8080
+      exec:
+        - ip addr add 198.18.200.10/24 dev eth1
+        - ip -6 addr add 2001:db8:200:1::10/64 dev eth1
+        # keep the mgmt default route (port 8082 replies); lab "internet" via cloud
+        - sh -c 'for n in 192.0.2.0/24 203.0.113.0/24 198.51.100.0/24 198.18.0.0/15; do ip route replace $n via 198.18.200.1; done'
+        - ip -6 route replace default via 2001:db8:200:1::1
+    uptime-gatus:
+      kind: linux
+      labels:
+        graph-icon: server
+      image: ghcr.io/twin/gatus:latest   # multi-arch (amd64 + arm64)
+      network-mode: container:uptime
+      binds:
+        - services/uptime:/config:ro
+
+    # --- Zabbix monitoring (open source) ---
+    zbx-db:
+      kind: linux
+      labels:
+        graph-icon: server
+      image: postgres:16-alpine
+      mgmt-ipv4: 172.20.20.100
+      env:
+        POSTGRES_USER: zabbix
+        POSTGRES_PASSWORD: zabbix
+        POSTGRES_DB: zabbix
+    zbx-server:
+      kind: linux
+      labels:
+        graph-icon: server
+      image: zabbix/zabbix-server-pgsql:alpine-7.0-latest
+      mgmt-ipv4: 172.20.20.101
+      binds:
+        - zabbix/dnscheck.sh:/usr/lib/zabbix/externalscripts/dnscheck.sh:ro
+        - zabbix/uplink.sh:/usr/lib/zabbix/externalscripts/uplink.sh:ro
+      env:
+        DB_SERVER_HOST: 172.20.20.100
+        POSTGRES_USER: zabbix
+        POSTGRES_PASSWORD: zabbix
+        POSTGRES_DB: zabbix
+    zbx-web:
+      kind: linux
+      labels:
+        graph-icon: server
+      image: zabbix/zabbix-web-nginx-pgsql:alpine-7.0-latest
+      mgmt-ipv4: 172.20.20.102
+      ports:
+        - 8080:8080
+      env:
+        ZBX_SERVER_HOST: 172.20.20.101
+        DB_SERVER_HOST: 172.20.20.100
+        POSTGRES_USER: zabbix
+        POSTGRES_PASSWORD: zabbix
+        POSTGRES_DB: zabbix
+        PHP_TZ: UTC
+    zbx-setup:               # one-shot: zbx-server in-band address + Zabbix provisioning
+      kind: linux
+      labels:
+        graph-icon: server
+      image: python:3.12-alpine
+      mgmt-ipv4: 172.20.20.103
+      env:
+        PYTHONUNBUFFERED: "1"
+        ZBX_CONTAINER: clab-course-zbx-server
+        ZBX_URL: http://172.20.20.102:8080
+      binds:
+        - zabbix:/z:ro
+        - /var/run/docker.sock:/var/run/docker.sock
+      cmd: python3 /z/zbx_setup.py
+
+  links:
+    # WAN triangle
+    - endpoints: ["hq:eth1", "factory:eth1"]          # 10.0.12.0/30  used
+    - endpoints: ["factory:eth2", "warehouse:eth2"]   # 10.0.23.0/30  used
+    - endpoints: ["hq:eth2", "warehouse:eth1"]        # 10.0.13.0/30  up, NOT used
+    # Uplink
+    - endpoints: ["hq:eth3", "isp:eth1"]              # 100.64.0.0/30
+    # HQ LAN 10.1.1.0/24
+    - endpoints: ["hq:eth4", "lan-hq:eth1"]
+    - endpoints: ["pc-hq1:eth1", "lan-hq:eth2"]
+    - endpoints: ["pc-hq2:eth1", "lan-hq:eth3"]
+    - endpoints: ["erp:eth1", "lan-hq:eth4"]
+    - endpoints: ["zbx-server:eth1", "lan-hq:eth5"]    # in-band NOC probe 10.1.1.50
+    - endpoints: ["dns:eth1", "lan-hq:eth6"]
+    # DMZ 192.0.2.64/27 (hq firewall: internet -> web only, DMZ -> inside DNS only)
+    - endpoints: ["hq:eth5", "dmz:eth1"]
+    - endpoints: ["www:eth1", "dmz:eth2"]
+    # Factory LAN 10.1.2.0/24
+    - endpoints: ["factory:eth3", "lan-factory:eth1"]
+    - endpoints: ["pc-factory1:eth1", "lan-factory:eth2"]
+    - endpoints: ["pc-factory2:eth1", "lan-factory:eth3"]
+    - endpoints: ["pc-factory3:eth1", "lan-factory:eth4"]
+    - endpoints: ["mes:eth1", "lan-factory:eth5"]
+    # Warehouse LAN 10.1.3.0/24
+    - endpoints: ["warehouse:eth3", "lan-warehouse:eth1"]
+    - endpoints: ["pc-wh1:eth1", "lan-warehouse:eth2"]
+    - endpoints: ["pc-wh2:eth1", "lan-warehouse:eth3"]
+    - endpoints: ["wms:eth1", "lan-warehouse:eth4"]
+    # Internet (instructor-owned): isp AS65000, isp2 AS65002, transit AS65100, cloud AS65200
+    - endpoints: ["factory:eth4", "isp2:eth1"]        # 100.64.0.4/30  Lab 4 uplink
+    - endpoints: ["isp:eth2", "isp2:eth2"]            # 100.64.255.0/30  peering
+    - endpoints: ["transit:eth1", "isp:eth3"]         # 100.64.255.4/30  transit
+    - endpoints: ["transit:eth2", "isp2:eth3"]        # 100.64.255.8/30  transit
+    - endpoints: ["isp:eth4", "cloud:eth1"]           # 100.64.255.12/30  peering
+    - endpoints: ["transit:eth3", "cloud:eth2"]       # 100.64.255.16/30  cloud buys transit
+    - endpoints: ["isp2:eth5", "customers:eth1"]      # broadband 198.18.2.0/24
+    - endpoints: ["cloud:eth3", "web-shop:eth1"]      # carrier 203.0.113.0/24
+    - endpoints: ["cloud:eth4", "web-api:eth1"]       # supplier 198.51.100.0/24
+    - endpoints: ["cloud:eth5", "uptime:eth1"]        # hosting 198.18.200.0/24

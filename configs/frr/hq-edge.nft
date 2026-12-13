@@ -1,0 +1,5 @@
+# hq edge: uplink eth3 (isp), PAT 192.0.2.1
+define UPLINK = "eth3"
+define PAT4 = 192.0.2.1
+define OTHER_PAT4 = 192.0.2.2
+include "/etc/edge-common.nft"

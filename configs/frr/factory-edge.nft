@@ -1,0 +1,5 @@
+# factory edge: uplink eth4 (isp2), PAT 192.0.2.2
+define UPLINK = "eth4"
+define PAT4 = 192.0.2.2
+define OTHER_PAT4 = 192.0.2.1
+include "/etc/edge-common.nft"

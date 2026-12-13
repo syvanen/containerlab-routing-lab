@@ -1,0 +1,841 @@
+{
+  "freeTextAnnotations": [
+    {
+      "id": "t-lan-hq",
+      "text": "LAN 10.1.1.0/24",
+      "position": {
+        "x": 458,
+        "y": 300
+      },
+      "fontSize": 14,
+      "fontColor": "#86efac",
+      "backgroundColor": "transparent",
+      "fontWeight": "normal",
+      "fontStyle": "normal",
+      "textDecoration": "none",
+      "textAlign": "left",
+      "fontFamily": "sans-serif"
+    },
+    {
+      "id": "t-lan-fac",
+      "text": "LAN 10.1.2.0/24",
+      "position": {
+        "x": 1300,
+        "y": 300
+      },
+      "fontSize": 14,
+      "fontColor": "#86efac",
+      "backgroundColor": "transparent",
+      "fontWeight": "normal",
+      "fontStyle": "normal",
+      "textDecoration": "none",
+      "textAlign": "left",
+      "fontFamily": "sans-serif"
+    },
+    {
+      "id": "t-lan-wh",
+      "text": "LAN 10.1.3.0/24",
+      "position": {
+        "x": 1340,
+        "y": 830
+      },
+      "fontSize": 14,
+      "fontColor": "#86efac",
+      "backgroundColor": "transparent",
+      "fontWeight": "normal",
+      "fontStyle": "normal",
+      "textDecoration": "none",
+      "textAlign": "left",
+      "fontFamily": "sans-serif"
+    },
+    {
+      "id": "t-peer",
+      "text": "peering",
+      "position": {
+        "x": 935,
+        "y": -457
+      },
+      "fontSize": 14,
+      "fontColor": "#7dd3fc",
+      "backgroundColor": "transparent",
+      "fontWeight": "normal",
+      "fontStyle": "normal",
+      "textDecoration": "none",
+      "textAlign": "left",
+      "fontFamily": "sans-serif"
+    },
+    {
+      "id": "t-peer2",
+      "text": "peering",
+      "position": {
+        "x": 655,
+        "y": -575
+      },
+      "fontSize": 14,
+      "fontColor": "#7dd3fc",
+      "backgroundColor": "transparent",
+      "fontWeight": "normal",
+      "fontStyle": "normal",
+      "textDecoration": "none",
+      "textAlign": "left",
+      "fontFamily": "sans-serif"
+    },
+    {
+      "id": "t-tr1",
+      "text": "transit",
+      "position": {
+        "x": 845,
+        "y": -585
+      },
+      "fontSize": 14,
+      "fontColor": "#fca5a5",
+      "backgroundColor": "transparent",
+      "fontWeight": "normal",
+      "fontStyle": "normal",
+      "textDecoration": "none",
+      "textAlign": "left",
+      "fontFamily": "sans-serif"
+    },
+    {
+      "id": "t-tr2",
+      "text": "transit",
+      "position": {
+        "x": 1195,
+        "y": -585
+      },
+      "fontSize": 14,
+      "fontColor": "#fca5a5",
+      "backgroundColor": "transparent",
+      "fontWeight": "normal",
+      "fontStyle": "normal",
+      "textDecoration": "none",
+      "textAlign": "left",
+      "fontFamily": "sans-serif"
+    },
+    {
+      "id": "t-tr3",
+      "text": "transit",
+      "position": {
+        "x": 835,
+        "y": -737
+      },
+      "fontSize": 14,
+      "fontColor": "#fca5a5",
+      "backgroundColor": "transparent",
+      "fontWeight": "normal",
+      "fontStyle": "normal",
+      "textDecoration": "none",
+      "textAlign": "left",
+      "fontFamily": "sans-serif"
+    },
+    {
+      "id": "t-tr4",
+      "text": "transit (customer link)",
+      "position": {
+        "x": 655,
+        "y": -95
+      },
+      "fontSize": 14,
+      "fontColor": "#fca5a5",
+      "backgroundColor": "transparent",
+      "fontWeight": "normal",
+      "fontStyle": "normal",
+      "textDecoration": "none",
+      "textAlign": "left",
+      "fontFamily": "sans-serif"
+    },
+    {
+      "id": "t-tr5",
+      "text": "transit (customer link)",
+      "position": {
+        "x": 1295,
+        "y": -95
+      },
+      "fontSize": 14,
+      "fontColor": "#fca5a5",
+      "backgroundColor": "transparent",
+      "fontWeight": "normal",
+      "fontStyle": "normal",
+      "textDecoration": "none",
+      "textAlign": "left",
+      "fontFamily": "sans-serif"
+    },
+    {
+      "id": "t-legend",
+      "text": "transit = paid: reaches the whole internet\npeering = free: only each other's own and customers' routes",
+      "position": {
+        "x": 900,
+        "y": -975
+      },
+      "fontSize": 13,
+      "fontColor": "#e5e7eb",
+      "backgroundColor": "transparent",
+      "fontWeight": "normal",
+      "fontStyle": "normal",
+      "textDecoration": "none",
+      "textAlign": "left",
+      "fontFamily": "sans-serif"
+    }
+  ],
+  "freeShapeAnnotations": [],
+  "trafficRateAnnotations": [],
+  "scriptButtonAnnotations": [],
+  "groupStyleAnnotations": [
+    {
+      "id": "internet:1",
+      "name": "Internet (instructor-owned)",
+      "level": "1",
+      "position": {
+        "x": 250,
+        "y": -1010
+      },
+      "width": 1330,
+      "height": 690,
+      "backgroundColor": "#3b82f6",
+      "backgroundOpacity": 8,
+      "borderColor": "#3b82f6",
+      "borderWidth": 1,
+      "borderStyle": "dashed",
+      "borderRadius": 8,
+      "labelColor": "#3b82f6",
+      "labelPosition": "top-left"
+    },
+    {
+      "id": "hq:1",
+      "name": "HQ site",
+      "level": "1",
+      "position": {
+        "x": 140,
+        "y": -60
+      },
+      "width": 970,
+      "height": 550,
+      "backgroundColor": "#22c55e",
+      "backgroundOpacity": 8,
+      "borderColor": "#22c55e",
+      "borderWidth": 1,
+      "borderStyle": "dashed",
+      "borderRadius": 8,
+      "labelColor": "#22c55e",
+      "labelPosition": "top-left",
+      "parentId": "company:1"
+    },
+    {
+      "id": "dmz:1",
+      "name": "DMZ 192.0.2.64/27 (hq eth5)",
+      "level": "1",
+      "position": {
+        "x": 760,
+        "y": -10
+      },
+      "width": 330,
+      "height": 180,
+      "backgroundColor": "#f97316",
+      "backgroundOpacity": 8,
+      "borderColor": "#f97316",
+      "borderWidth": 1,
+      "borderStyle": "dashed",
+      "borderRadius": 8,
+      "labelColor": "#f97316",
+      "labelPosition": "top-left",
+      "parentId": "hq:1"
+    },
+    {
+      "id": "factory:1",
+      "name": "Factory site",
+      "level": "1",
+      "position": {
+        "x": 1200,
+        "y": 10
+      },
+      "width": 570,
+      "height": 460,
+      "backgroundColor": "#22c55e",
+      "backgroundOpacity": 8,
+      "borderColor": "#22c55e",
+      "borderWidth": 1,
+      "borderStyle": "dashed",
+      "borderRadius": 8,
+      "labelColor": "#22c55e",
+      "labelPosition": "top-left",
+      "parentId": "company:1"
+    },
+    {
+      "id": "warehouse:1",
+      "name": "Distribution warehouse site",
+      "level": "1",
+      "position": {
+        "x": 1060,
+        "y": 590
+      },
+      "width": 450,
+      "height": 480,
+      "backgroundColor": "#22c55e",
+      "backgroundOpacity": 8,
+      "borderColor": "#22c55e",
+      "borderWidth": 1,
+      "borderStyle": "dashed",
+      "borderRadius": 8,
+      "labelColor": "#22c55e",
+      "labelPosition": "top-left",
+      "parentId": "company:1"
+    },
+    {
+      "id": "nocbackend:1",
+      "name": "NOC backend: Zabbix web, DB, setup (mgmt network only)",
+      "level": "1",
+      "position": {
+        "x": 160,
+        "y": 650
+      },
+      "width": 450,
+      "height": 180,
+      "backgroundColor": "#a855f7",
+      "backgroundOpacity": 8,
+      "borderColor": "#a855f7",
+      "borderWidth": 1,
+      "borderStyle": "dashed",
+      "borderRadius": 8,
+      "labelColor": "#a855f7",
+      "labelPosition": "top-left",
+      "parentId": "company:1"
+    },
+    {
+      "id": "op-isp:1",
+      "name": "isp - AS65000 (regional ISP)",
+      "level": "1",
+      "position": {
+        "x": 560,
+        "y": -530
+      },
+      "width": 170,
+      "height": 180,
+      "backgroundColor": "#60a5fa",
+      "backgroundOpacity": 8,
+      "borderColor": "#60a5fa",
+      "borderWidth": 1,
+      "borderStyle": "dashed",
+      "borderRadius": 8,
+      "labelColor": "#60a5fa",
+      "labelPosition": "top-left",
+      "parentId": "internet:1"
+    },
+    {
+      "id": "op-isp2:1",
+      "name": "isp2 - AS65002 (regional ISP, broadband)",
+      "level": "1",
+      "position": {
+        "x": 1200,
+        "y": -530
+      },
+      "width": 350,
+      "height": 180,
+      "backgroundColor": "#38bdf8",
+      "backgroundOpacity": 8,
+      "borderColor": "#38bdf8",
+      "borderWidth": 1,
+      "borderStyle": "dashed",
+      "borderRadius": 8,
+      "labelColor": "#38bdf8",
+      "labelPosition": "top-left",
+      "parentId": "internet:1"
+    },
+    {
+      "id": "op-transit:1",
+      "name": "transit - AS65100 (backbone)",
+      "level": "1",
+      "position": {
+        "x": 1000,
+        "y": -810
+      },
+      "width": 170,
+      "height": 180,
+      "backgroundColor": "#a78bfa",
+      "backgroundOpacity": 8,
+      "borderColor": "#a78bfa",
+      "borderWidth": 1,
+      "borderStyle": "dashed",
+      "borderRadius": 8,
+      "labelColor": "#a78bfa",
+      "labelPosition": "top-left",
+      "parentId": "internet:1"
+    },
+    {
+      "id": "op-cloud:1",
+      "name": "cloud - AS65200 (hosting)",
+      "level": "1",
+      "position": {
+        "x": 280,
+        "y": -950
+      },
+      "width": 590,
+      "height": 320,
+      "backgroundColor": "#2dd4bf",
+      "backgroundOpacity": 8,
+      "borderColor": "#2dd4bf",
+      "borderWidth": 1,
+      "borderStyle": "dashed",
+      "borderRadius": 8,
+      "labelColor": "#2dd4bf",
+      "labelPosition": "top-left",
+      "parentId": "internet:1"
+    },
+    {
+      "id": "company:1",
+      "name": "Company - AS65001 (one AS: all sites)",
+      "level": "1",
+      "position": {
+        "x": 110,
+        "y": -120
+      },
+      "width": 1690,
+      "height": 1220,
+      "backgroundColor": "#4ade80",
+      "backgroundOpacity": 8,
+      "borderColor": "#4ade80",
+      "borderWidth": 1,
+      "borderStyle": "dashed",
+      "borderRadius": 8,
+      "labelColor": "#4ade80",
+      "labelPosition": "top-left",
+      "parentId": null
+    }
+  ],
+  "networkNodeAnnotations": [],
+  "nodeAnnotations": [
+    {
+      "id": "hq",
+      "position": {
+        "x": 600,
+        "y": 200
+      },
+      "icon": "pe",
+      "geoCoordinates": {
+        "lat": 48.775846,
+        "lng": 9.182932
+      },
+      "groupId": "hq:1"
+    },
+    {
+      "id": "factory",
+      "position": {
+        "x": 1240,
+        "y": 200
+      },
+      "icon": "pe",
+      "geoCoordinates": {
+        "lat": 50.110924,
+        "lng": 8.682127
+      },
+      "groupId": "factory:1"
+    },
+    {
+      "id": "warehouse",
+      "position": {
+        "x": 1240,
+        "y": 640
+      },
+      "icon": "pe",
+      "geoCoordinates": {
+        "lat": 48.856613,
+        "lng": 2.352222
+      },
+      "groupId": "warehouse:1"
+    },
+    {
+      "id": "isp",
+      "position": {
+        "x": 600,
+        "y": -480
+      },
+      "icon": "cloud",
+      "geoCoordinates": {
+        "lat": 51.507351,
+        "lng": -0.127758
+      },
+      "groupId": "op-isp:1"
+    },
+    {
+      "id": "looking-glass",
+      "position": {
+        "x": 1420,
+        "y": -760
+      },
+      "icon": "server",
+      "geoCoordinates": {
+        "lat": 48.775846,
+        "lng": 11.982932
+      },
+      "groupId": "internet:1"
+    },
+    {
+      "id": "lan-hq",
+      "position": {
+        "x": 400,
+        "y": 200
+      },
+      "icon": "switch",
+      "geoCoordinates": {
+        "lat": 50.110924,
+        "lng": 11.482127
+      },
+      "groupId": "hq:1"
+    },
+    {
+      "id": "dmz",
+      "position": {
+        "x": 800,
+        "y": 40
+      },
+      "icon": "switch",
+      "geoCoordinates": {
+        "lat": 50.110924,
+        "lng": 11.482127
+      },
+      "groupId": "dmz:1"
+    },
+    {
+      "id": "lan-factory",
+      "position": {
+        "x": 1440,
+        "y": 200
+      },
+      "icon": "switch",
+      "geoCoordinates": {
+        "lat": 48.856613,
+        "lng": 5.152222
+      },
+      "groupId": "factory:1"
+    },
+    {
+      "id": "lan-warehouse",
+      "position": {
+        "x": 1240,
+        "y": 800
+      },
+      "icon": "switch",
+      "geoCoordinates": {
+        "lat": 51.507351,
+        "lng": 2.672242
+      },
+      "groupId": "warehouse:1"
+    },
+    {
+      "id": "pc-hq1",
+      "position": {
+        "x": 200,
+        "y": 60
+      },
+      "icon": "client",
+      "geoCoordinates": {
+        "lat": 50.755745,
+        "lng": 11.162831
+      },
+      "groupId": "hq:1"
+    },
+    {
+      "id": "pc-hq2",
+      "position": {
+        "x": 200,
+        "y": 200
+      },
+      "icon": "client",
+      "geoCoordinates": {
+        "lat": 52.090823,
+        "lng": 10.662026
+      },
+      "groupId": "hq:1"
+    },
+    {
+      "id": "erp",
+      "position": {
+        "x": 200,
+        "y": 340
+      },
+      "icon": "server",
+      "geoCoordinates": {
+        "lat": 50.836512,
+        "lng": 4.332121
+      },
+      "groupId": "hq:1"
+    },
+    {
+      "id": "pc-factory1",
+      "position": {
+        "x": 1640,
+        "y": 60
+      },
+      "icon": "client",
+      "geoCoordinates": {
+        "lat": 53.48725,
+        "lng": 1.852141
+      },
+      "groupId": "factory:1"
+    },
+    {
+      "id": "pc-factory2",
+      "position": {
+        "x": 1640,
+        "y": 200
+      },
+      "icon": "client",
+      "geoCoordinates": {
+        "lat": 51.575846,
+        "lng": 9.182932
+      },
+      "groupId": "factory:1"
+    },
+    {
+      "id": "pc-factory3",
+      "position": {
+        "x": 1640,
+        "y": 340
+      },
+      "icon": "client",
+      "geoCoordinates": {
+        "lat": 52.910924,
+        "lng": 8.682127
+      },
+      "groupId": "factory:1"
+    },
+    {
+      "id": "pc-wh1",
+      "position": {
+        "x": 1240,
+        "y": 940
+      },
+      "icon": "client",
+      "geoCoordinates": {
+        "lat": 51.656613,
+        "lng": 2.352222
+      },
+      "groupId": "warehouse:1"
+    },
+    {
+      "id": "pc-wh2",
+      "position": {
+        "x": 1380,
+        "y": 940
+      },
+      "icon": "client",
+      "geoCoordinates": {
+        "lat": 54.307351,
+        "lng": -0.127758
+      },
+      "groupId": "warehouse:1"
+    },
+    {
+      "id": "web-shop",
+      "position": {
+        "x": 320,
+        "y": -900
+      },
+      "icon": "server",
+      "geoCoordinates": {
+        "lat": 50.755745,
+        "lng": 7.203033
+      },
+      "groupId": "op-cloud:1"
+    },
+    {
+      "id": "web-api",
+      "position": {
+        "x": 460,
+        "y": -900
+      },
+      "icon": "server",
+      "geoCoordinates": {
+        "lat": 52.090823,
+        "lng": 6.702228
+      },
+      "groupId": "op-cloud:1"
+    },
+    {
+      "id": "zbx-db",
+      "position": {
+        "x": 340,
+        "y": 700
+      },
+      "icon": "server",
+      "geoCoordinates": {
+        "lat": 50.836512,
+        "lng": 0.372323
+      },
+      "groupId": "nocbackend:1"
+    },
+    {
+      "id": "zbx-server",
+      "position": {
+        "x": 400,
+        "y": 60
+      },
+      "icon": "server",
+      "geoCoordinates": {
+        "lat": 53.48725,
+        "lng": -2.107657
+      },
+      "groupId": "hq:1"
+    },
+    {
+      "id": "zbx-web",
+      "position": {
+        "x": 200,
+        "y": 700
+      },
+      "icon": "server",
+      "geoCoordinates": {
+        "lat": 48.775846,
+        "lng": 6.382932
+      },
+      "groupId": "nocbackend:1"
+    },
+    {
+      "id": "dns",
+      "position": {
+        "x": 400,
+        "y": 340
+      },
+      "icon": "server",
+      "geoCoordinates": {
+        "lat": 51.136512,
+        "lng": 4.632121
+      },
+      "groupId": "hq:1"
+    },
+    {
+      "id": "www",
+      "position": {
+        "x": 960,
+        "y": 40
+      },
+      "icon": "server",
+      "geoCoordinates": {
+        "lat": 51.436512,
+        "lng": 4.932121
+      },
+      "groupId": "dmz:1"
+    },
+    {
+      "id": "mes",
+      "position": {
+        "x": 1440,
+        "y": 340
+      },
+      "icon": "server",
+      "geoCoordinates": {
+        "lat": 53.810924,
+        "lng": 9.582127
+      },
+      "groupId": "factory:1"
+    },
+    {
+      "id": "wms",
+      "position": {
+        "x": 1100,
+        "y": 940
+      },
+      "icon": "server",
+      "geoCoordinates": {
+        "lat": 52.856613,
+        "lng": 3.552222
+      },
+      "groupId": "warehouse:1"
+    },
+    {
+      "id": "uptime",
+      "position": {
+        "x": 600,
+        "y": -900
+      },
+      "icon": "server",
+      "geoCoordinates": {
+        "lat": 53.590823,
+        "lng": 8.202228
+      },
+      "groupId": "op-cloud:1"
+    },
+    {
+      "id": "uptime-gatus",
+      "position": {
+        "x": 740,
+        "y": -900
+      },
+      "icon": "server",
+      "geoCoordinates": {
+        "lat": 53.890823,
+        "lng": 8.502228
+      },
+      "groupId": "op-cloud:1"
+    },
+    {
+      "id": "zbx-setup",
+      "position": {
+        "x": 480,
+        "y": 700
+      },
+      "icon": "server",
+      "geoCoordinates": {
+        "lat": 52.936512,
+        "lng": 2.472323
+      },
+      "groupId": "nocbackend:1"
+    },
+    {
+      "id": "customers",
+      "position": {
+        "x": 1420,
+        "y": -480
+      },
+      "icon": "client",
+      "geoCoordinates": {
+        "lat": 50.755745,
+        "lng": 11.162831
+      },
+      "groupId": "op-isp2:1"
+    },
+    {
+      "id": "isp2",
+      "position": {
+        "x": 1240,
+        "y": -480
+      },
+      "icon": "cloud",
+      "geoCoordinates": {
+        "lat": 53.0,
+        "lng": 10.0
+      },
+      "groupId": "op-isp2:1"
+    },
+    {
+      "id": "transit",
+      "position": {
+        "x": 1040,
+        "y": -760
+      },
+      "icon": "cloud",
+      "geoCoordinates": {
+        "lat": 53.1,
+        "lng": 10.0
+      },
+      "groupId": "op-transit:1"
+    },
+    {
+      "id": "cloud",
+      "position": {
+        "x": 600,
+        "y": -760
+      },
+      "icon": "cloud",
+      "geoCoordinates": {
+        "lat": 53.2,
+        "lng": 10.0
+      },
+      "groupId": "op-cloud:1"
+    }
+  ],
+  "edgeAnnotations": [],
+  "aliasEndpointAnnotations": [],
+  "viewerSettings": {
+    "nodeStyle": "boxed"
+  }
+}

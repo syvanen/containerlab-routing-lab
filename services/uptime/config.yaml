@@ -1,0 +1,43 @@
+# Gatus: outside-in uptime monitor, hosted in the cloud (AS65200, "internet" side).
+# Checks the company's public services the way a customer would see them.
+# Status page: http://<lab host>:8082
+web:
+  port: 8080
+
+endpoints:
+  - name: www (IPv4, DMZ 192.0.2.80)
+    group: corp public services
+    url: "http://192.0.2.80/"
+    interval: 10s
+    conditions:
+      - "[STATUS] == 200"
+  - name: www IPv6 (Lab 5, red until then) 2001:db8:1:80::80
+    group: corp public services
+    url: "http://[2001:db8:1:80::80]/"
+    interval: 10s
+    conditions:
+      - "[STATUS] == 200"
+  - name: corp edge (192.0.2.1 ping)
+    group: corp public services
+    url: "icmp://192.0.2.1"
+    interval: 10s
+    conditions:
+      - "[CONNECTED] == true"
+  - name: corp backup edge (192.0.2.2 ping, Lab 4, red until then)
+    group: corp public services
+    url: "icmp://192.0.2.2"
+    interval: 10s
+    conditions:
+      - "[CONNECTED] == true"
+  - name: carrier.example.net
+    group: internet reference
+    url: "http://203.0.113.10/"
+    interval: 60s
+    conditions:
+      - "[STATUS] == 200"
+  - name: supplier.example.net
+    group: internet reference
+    url: "http://198.51.100.10/"
+    interval: 60s
+    conditions:
+      - "[STATUS] == 200"
