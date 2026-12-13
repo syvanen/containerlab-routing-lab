@@ -8,22 +8,41 @@ All routers are FRR. Reference solutions are not part of this repository.
 
 ## Running it
 
-Needs a Linux host with Docker and containerlab (tested: Ubuntu 26.04 arm64
-VM, 8 vCPU, 4 GB RAM, containerlab 0.83; every image is multi-arch). From a
-clone of this repository:
+Needs a Linux host: a fresh Ubuntu 26.04 LTS or Debian 13, amd64 or arm64
+(the lab runs on an Ubuntu 26.04 arm64 VM, 8 vCPU, 4 GB RAM; every image is
+multi-arch). From a clone of this repository:
 
 ```
+sudo ./setup-host.sh  # Docker, containerlab, API server, web UI, Edgeshark
+                      # (official installers, pinned versions; safe to re-run)
+# log out and back in (new groups), then:
 ./start-lab.sh        # deploys lab.clab.yml and waits until Zabbix is ready
 ```
+
+`setup-host.sh` adds you to the `docker`, `clab_admins` and `clab_api`
+groups; the web UI signs in with your Linux user and password. Link capture
+opens Wireshark in the browser; the script's last lines show how to use
+Wireshark on a Mac instead.
 
 It also works from the containerlab web UI: the topology file and the lab
 must have the same name (`course`), so copy `lab.clab.yml` and its
 `.annotations.json` as `course.clab.yml` (+ `.annotations.json`), and
-`lab.clab.md` as `course.clab.md` for the lab guide. Web pages: Zabbix :8080,
-looking glass :8081, uptime monitor :8082.
+`lab.clab.md` as `course.clab.md` for the lab guide.
 
 License: code under MIT (`LICENSE`), text and docs under CC BY-SA 4.0
 (`LICENSE-docs`).
+
+## Web pages
+
+Replace `<host>` with the lab host's address (`localhost` on the host itself).
+
+| What | URL | Notes |
+|------|-----|-------|
+| containerlab web UI | https://\<host\>:3001 | topology, terminals, lab guide, link capture; log in with your Linux user (self-signed certificate) |
+| Zabbix (NOC monitoring) | http://\<host\>:8080 | Admin / zabbix |
+| Looking glass (ISP routers) | http://\<host\>:8081 | read-only BGP view of isp, isp2, transit |
+| Uptime monitor (Gatus) | http://\<host\>:8082 | the outside view from the cloud |
+| Edgeshark | http://\<host\>:5001 | packet capture backend used by the web UI |
 
 ## The story
 
