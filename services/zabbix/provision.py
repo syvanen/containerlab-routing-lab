@@ -57,7 +57,7 @@ SITES = {
     "site-warehouse-v6": "2001:db8:1:3::11",
 }
 # IPv6 checks exist from the start but stay disabled until the routers run
-# IPv6 (course Lab 5); ./ipv6-live.sh on enables them (zabbix/ipv6_live.py).
+# IPv6 (course Lab 5); scripts/ipv6-live.sh on enables them (services/zabbix/ipv6_live.py).
 V6_HOSTS = [n for n in list(WEB) + list(SITES) if n.endswith("-v6")]
 UPLINK_TARGET = "198.18.100.1"   # transit backbone loopback: "the internet"
 DNS = ("dns", "10.1.1.53", "erp.corp")  # host, server, name to resolve

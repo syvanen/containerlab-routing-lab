@@ -1,6 +1,6 @@
 # Internal DNS zone "corp" - served by dns.corp (10.1.1.53, 2001:db8:1:1::53)
 # Edit live: the DNS server reloads this file within a few seconds.
-# AAAA records are served only after ./ipv6-live.sh on (course Lab 5).
+# AAAA records are served only after scripts/ipv6-live.sh on (Lab 5).
 # IPv4 lines give A records, IPv6 lines AAAA records.
 
 # HQ

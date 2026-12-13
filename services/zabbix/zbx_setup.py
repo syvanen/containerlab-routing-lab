@@ -8,7 +8,7 @@ Makes a plain deploy (containerlab web UI or CLI) a complete start position:
 Then it idles, so the node shows as running. Idempotent: safe on redeploy.
 
 Env: ZBX_CONTAINER (clab-course-zbx-server), ZBX_URL (http://172.20.20.102:8080)
-Stdlib only. Docker client follows looking-glass/lg.py.
+Stdlib only. Docker client follows services/looking-glass/lg.py.
 """
 import http.client
 import json

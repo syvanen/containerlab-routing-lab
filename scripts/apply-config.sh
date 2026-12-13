@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
 # Company routers only (the ISPs belong to the instructor).
-# Usage: ./apply-config.sh start          reset hq, factory, warehouse to the
+# Usage: scripts/apply-config.sh start          reset hq, factory, warehouse to the
 #                                         static start state (IPv4 only) and
 #                                         switch IPv6 off for the apps (ipv6-live.sh off)
-#        ./apply-config.sh load <node>    replace one router's config with stdin
+#        scripts/apply-config.sh load <node>    replace one router's config with stdin
 # Router config only: NAT/firewall on hq (nftables) is not touched.
 set -euo pipefail
 MODE="${1:-start}"
 LAB=course
-cd "$(dirname "$0")"
+cd "$(dirname "$0")/.."   # the lab directory
 
 push_frr() {  # node file   (full config, replaces running config)
   local c="clab-$LAB-$1" file="$2"
@@ -32,7 +32,7 @@ case "$MODE" in
       push_frr "$node" "configs/start/$node.conf"
       echo "[start] configured $node"
     done
-    ./ipv6-live.sh off ;;
+    scripts/ipv6-live.sh off ;;
   load)
     case "${2:-}" in hq|factory|warehouse) ;; *) echo "usage: $0 load hq|factory|warehouse < file"; exit 1 ;; esac
     push_frr "$2" /dev/stdin

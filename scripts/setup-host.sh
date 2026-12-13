@@ -5,7 +5,7 @@
 # Wireshark image. Uses each project's official installer or documented
 # command. Safe to re-run: finished steps are skipped.
 #
-#   sudo ./setup-host.sh [extra-user...]
+#   sudo scripts/setup-host.sh [extra-user...]
 #
 # Run with sudo from the user who will use the lab: that user (and any extra
 # users given) is added to the docker, clab_admins and clab_api groups.
@@ -103,7 +103,7 @@ ip=$(hostname -I | awk '{print $1}')
 cat <<EOF
 
 Done. Log out and back in (or reboot) so the new groups apply, then deploy:
-  ./start-lab.sh
+  scripts/start-lab.sh
 
 Web pages (after deploy):
   containerlab web UI   https://$ip:3001   (sign in with your Linux user)

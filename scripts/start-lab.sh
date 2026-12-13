@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # CLI alternative to deploying from the web UI: deploy, then wait until the
 # zbx-setup node has configured Zabbix.
-# Usage: ./start-lab.sh [topology file]   (default course.clab.yml)
+# Usage: scripts/start-lab.sh [topology file]   (default course.clab.yml)
 set -euo pipefail
-cd "$(dirname "$0")"
+cd "$(dirname "$0")/.."   # the lab directory
 LAB=course
 TOPO="${1:-course.clab.yml}"
 

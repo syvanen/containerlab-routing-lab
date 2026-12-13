@@ -7,7 +7,7 @@ Answers A and AAAA queries from /services/dns/hosts (format: "<ip> <name>
 Reloads the hosts file when it changes.
 
 AAAA records are only served while the flag file DNS_V6_FLAG (/run/ipv6-live)
-exists; ./ipv6-live.sh on|off sets it.
+exists; scripts/ipv6-live.sh on|off sets it.
 """
 import ipaddress
 import os

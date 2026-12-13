@@ -9,7 +9,7 @@ import socket
 import subprocess
 import sys
 
-# What the README asks for, per router: router-id, WAN links (interface ->
+# What LABS.md asks for, per router: router-id, WAN links (interface ->
 # neighbour router-id), passive interfaces, prefixes learned from the others.
 SITES = {
     "hq": {"rid": "10.255.0.1", "wan": {"eth1": "10.255.0.2", "eth2": "10.255.0.3"},

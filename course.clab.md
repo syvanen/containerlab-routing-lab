@@ -73,9 +73,35 @@ end
 show ip route static
 ```
 
+## Break it: static routing is fragile
+
+Before you fix anything, see what a single failure does today. Start a
+continuous ping from the warehouse PC to HQ and leave it running (stop it
+with Ctrl+C in that terminal before you send other warehouse PC blocks):
+
+```sh terminal=pc-wh1
+ping 10.1.1.10
+```
+
+Now cut the link between HQ and the factory for 30 seconds. The block
+brings it back by itself, so you can send it as often as you like:
+
+```sh terminal=hq
+vtysh
+end
+exit
+ip link set eth1 down; echo "HQ-Factory DOWN for 30 s"; sleep 30; ip link set eth1 up; echo "HQ-Factory back UP"
+```
+
+Watch the ping: the direct HQ - Warehouse link stays up the whole time, so
+why does the warehouse lose HQ? Which other sites lose HQ and the internet?
+Check Zabbix (port 8080) and the "biz." items: which orders stop, and where
+do they pile up? LABS.md ("Break it") has a second failure to try and the
+questions for your incident ticket.
+
 ## Configure OSPF
 
-Build Lab 1 from the README tasks in each router's CLI. This opens HQ's
+Build Lab 1 from the LABS.md tasks in each router's CLI. This opens HQ's
 CLI and shows its current config; the OSPF part is yours to write.
 
 ```frr terminal=hq
@@ -115,6 +141,22 @@ And the warehouse path again. Did it change the way you expected?
 
 ```sh terminal=pc-wh1
 traceroute -n -w 1 -q 1 10.1.1.10
+```
+
+Now break HQ - Factory again, exactly as before. Start the continuous ping
+again (stop it with Ctrl+C before you send other warehouse PC blocks):
+
+```sh terminal=pc-wh1
+ping 10.1.1.10
+```
+
+Send the break as often as you like: how many pings are lost now?
+
+```sh terminal=hq
+vtysh
+end
+exit
+ip link set eth1 down; echo "HQ-Factory DOWN for 30 s"; sleep 30; ip link set eth1 up; echo "HQ-Factory back UP"
 ```
 
 Not sure you are done? Ask the routers. The check only reads their state

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Enable or disable the Zabbix IPv6 checks (hosts named *-v6).
 
-Run inside the zbx-setup node by ./ipv6-live.sh on|off.
+Run inside the zbx-setup node by scripts/ipv6-live.sh on|off.
 Usage: ipv6_live.py on|off [http://172.20.20.102:8080]
 """
 import os
