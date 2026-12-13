@@ -16,7 +16,7 @@ multi-arch). From a clone of this repository:
 sudo ./setup-host.sh  # Docker, containerlab, API server, web UI, Edgeshark
                       # (official installers, pinned versions; safe to re-run)
 # log out and back in (new groups), then:
-./start-lab.sh        # deploys lab.clab.yml and waits until Zabbix is ready
+./start-lab.sh        # deploys course.clab.yml and waits until Zabbix is ready
 ```
 
 `setup-host.sh` adds you to the `docker`, `clab_admins` and `clab_api`
@@ -24,10 +24,11 @@ groups; the web UI signs in with your Linux user and password. Link capture
 opens Wireshark in the browser; the script's last lines show how to use
 Wireshark on a Mac instead.
 
-It also works from the containerlab web UI: the topology file and the lab
-must have the same name (`course`), so copy `lab.clab.yml` and its
-`.annotations.json` as `course.clab.yml` (+ `.annotations.json`), and
-`lab.clab.md` as `course.clab.md` for the lab guide.
+Or from the containerlab web UI, without a clone: import this repository
+from GitHub (`https://github.com/syvanen/containerlab-routing-lab`) as a
+new lab, then deploy it there. The topology file name `course.clab.yml`
+matches the lab name `course`; keep it that way, the web UI relies on it
+(link capture). `course.clab.md` is the lab guide in the UI's Guide tab.
 
 License: code under MIT (`LICENSE`), text and docs under CC BY-SA 4.0
 (`LICENSE-docs`).
@@ -429,3 +430,32 @@ Redeploy from the web UI, or from the lab directory:
 ./start-lab.sh               # full rebuild, waits until Zabbix is provisioned
 ./apply-config.sh start      # reset the three routers to the start state
 ```
+
+## Shut down and clean up
+
+In the web UI: **Destroy** on the lab. From the lab directory:
+
+```
+sudo containerlab destroy -t course.clab.yml         # stop: remove the lab's containers and links
+sudo containerlab destroy -t course.clab.yml --cleanup  # also delete the lab directory (clab-course/)
+```
+
+All lab state lives in the containers, so the next deploy starts fresh
+either way. If a failed deploy left containers behind:
+
+```
+sudo docker rm -f $(sudo docker ps -aq --filter label=containerlab=course)
+```
+
+To also free the disk space of the lab's images (about 2 GB; other labs may
+share some of them):
+
+```
+sudo docker image rm quay.io/frrouting/frr:10.2.1 nicolaka/netshoot \
+  python:3.12-alpine postgres:16-alpine ghcr.io/twin/gatus:latest \
+  zabbix/zabbix-server-pgsql:alpine-7.0-latest \
+  zabbix/zabbix-web-nginx-pgsql:alpine-7.0-latest
+```
+
+The host tools from `setup-host.sh` stay installed. To stop link capture
+(Edgeshark): `sudo docker compose -p edgeshark down`.
