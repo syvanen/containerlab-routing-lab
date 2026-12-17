@@ -12,7 +12,7 @@
 # Intensity is read every loop from /services/traffic/mode (shared by all
 # nodes, edit it on the lab host): off | low | normal | heavy
 # Failures are logged to /var/log/traffic.log inside each node:
-#   docker exec clab-course-pc-wh1 tail -f /var/log/traffic.log
+#   docker exec clab-routing-lab-pc-wh1 tail -f /var/log/traffic.log
 
 ROLE="$1"
 MODE_FILE=${MODE_FILE:-/services/traffic/mode}

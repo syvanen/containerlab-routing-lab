@@ -110,12 +110,12 @@ works from any PC.
 
 | Router    | Login |
 |-----------|-------|
-| hq        | `docker exec -it clab-course-hq vtysh` |
-| factory   | `docker exec -it clab-course-factory vtysh` |
-| warehouse | `docker exec -it clab-course-warehouse vtysh` |
+| hq        | `docker exec -it clab-routing-lab-hq vtysh` |
+| factory   | `docker exec -it clab-routing-lab-factory vtysh` |
+| warehouse | `docker exec -it clab-routing-lab-warehouse vtysh` |
 | isp, isp2, transit, cloud | **not yours** - use the looking glass, http://localhost:8081 |
 
-Hosts: `docker exec -it clab-course-pc-wh1 bash`.
+Hosts: `docker exec -it clab-routing-lab-pc-wh1 bash`.
 
 All routers run FRR (Cisco-like CLI), so the lab runs the same on x86 servers,
 Codespaces and Apple Silicon Macs. They boot straight into the static start state.
@@ -145,7 +145,7 @@ The company's internal IPv4 space is 10.1.0.0/16. The company owns the public bl
 | replies, ICMP       | always |
 
 NAT and firewall live in the Linux kernel (nftables), not in FRR:
-`docker exec clab-course-hq nft list ruleset` (rules in /etc/edge-common.nft). The `counter drop` lines show
+`docker exec clab-routing-lab-hq nft list ruleset` (rules in /etc/edge-common.nft). The `counter drop` lines show
 how many packets each zone rule has dropped.
 
 Questions: why does a DMZ exist at all, when the firewall could also protect
@@ -187,7 +187,7 @@ pings to 192.0.2.1 and 192.0.2.2. The IPv6 check stays red until Lab 5, the
 
 Everything is reachable with static routes. Investigate:
 
-- `docker exec clab-course-pc-wh1 traceroute -n 10.1.1.10`
+- `docker exec clab-routing-lab-pc-wh1 traceroute -n 10.1.1.10`
   -> Warehouse -> Factory -> HQ, even though a direct link exists
 - From HQ: `ping 10.0.13.2` works, so the p2p link is healthy
 - `show interface eth2` on HQ: counters stay flat under traffic
@@ -201,7 +201,7 @@ link with statics? What happens when it fails?
 Do this before Lab 1. Shut an interface on a router (`interface eth1` /
 `shutdown` in vtysh, `no shutdown` to restore); start a `ping` from a PC
 first so you can count lost packets, e.g.
-`docker exec clab-course-pc-wh1 ping 10.1.1.10`.
+`docker exec clab-routing-lab-pc-wh1 ping 10.1.1.10`.
 
 A. Shut HQ eth1 (to Factory). Which sites lose HQ and the internet? Why,
    when a working path (the direct HQ-Warehouse link) still exists? Which
@@ -360,7 +360,7 @@ On top of that, the people: sales and office PCs, factory and warehouse
 staff screens, and some big file transfers (`services/traffic/traffic.sh`).
 Intensity for all of them is in `services/traffic/mode` on the lab host
 (`off`, `low`, `normal`, `heavy`). What the "users" experienced, one line per
-minute: `docker exec clab-course-pc-wh1 tail -f /var/log/traffic.log`.
+minute: `docker exec clab-routing-lab-pc-wh1 tail -f /var/log/traffic.log`.
 
 Question: why does erp *pull* web orders from www, instead of www pushing
 them to erp? (Look at the firewall's zone table.)
@@ -369,7 +369,7 @@ them to erp? (Look at the firewall's zone table.)
 
 Every deploy (web UI or CLI) configures Zabbix automatically: the `zbx-setup`
 node runs `services/zabbix/provision.py` against the Zabbix API (allow a minute or two
-after a fresh deploy; `docker logs clab-course-zbx-setup`). Open http://localhost:8080 (Admin / zabbix), group
+after a fresh deploy; `docker logs clab-routing-lab-zbx-setup`). Open http://localhost:8080 (Admin / zabbix), group
 **Course Lab**:
 
 - **Routers** hq, factory, warehouse: SNMP over the management network
@@ -404,7 +404,7 @@ Exercises (failure exercises: Lab 2):
 1. Find the unused HQ-Warehouse link from the interface graphs alone.
 2. Shut HQ eth3 (to the ISP). Compare Gatus (outside view, http://localhost:8082)
    with Zabbix (inside view). Who notices what, and who would call whom?
-3. Pretend www was hacked: `docker exec -it clab-course-www sh`. Try
+3. Pretend www was hacked: `docker exec -it clab-routing-lab-www sh`. Try
    `nslookup erp.corp`, then `wget -T3 -O- http://erp.corp/`. Which works, and
    which `counter drop` on HQ went up? What else could the attacker still do?
 

@@ -30,7 +30,7 @@ multi-arch). From a clone of this repository:
 sudo scripts/setup-host.sh   # Docker, containerlab, API server, web UI, Edgeshark
                              # (official installers, pinned versions; safe to re-run)
 # log out and back in (new groups), then:
-scripts/start-lab.sh         # deploys course.clab.yml and waits until Zabbix is ready
+scripts/start-lab.sh         # deploys routing-lab.clab.yml and waits until Zabbix is ready
 ```
 
 `setup-host.sh` adds you to the `docker`, `clab_admins` and `clab_api`
@@ -39,10 +39,11 @@ opens Wireshark in the browser; the script's last lines show how to use
 Wireshark on a Mac instead.
 
 Or from the containerlab web UI, without a clone: import this repository
-from GitHub (`https://github.com/syvanen/containerlab-routing-lab`) as a
-new lab, then deploy it there. The topology file name `course.clab.yml`
-matches the lab name `course`; keep it that way, the web UI relies on it
-(link capture). `course.clab.md` is the lab guide in the UI's Guide tab.
+from GitHub (`https://github.com/syvanen/routing-lab`) as a
+new lab, then deploy it there. The import clones into a folder named after
+the repository, `routing-lab`, which matches the lab name in the topology;
+the web UI relies on that (link capture). If you clone it yourself, keep the
+folder name `routing-lab`. `routing-lab.clab.md` is the lab guide in the UI's Guide tab.
 
 ## Web pages
 
@@ -70,15 +71,15 @@ scripts/apply-config.sh start      # reset the three routers to the start state
 In the web UI: **Destroy** on the lab. From the lab directory:
 
 ```
-sudo containerlab destroy -t course.clab.yml         # stop: remove the lab's containers and links
-sudo containerlab destroy -t course.clab.yml --cleanup  # also delete the lab directory (clab-course/)
+sudo containerlab destroy -t routing-lab.clab.yml         # stop: remove the lab's containers and links
+sudo containerlab destroy -t routing-lab.clab.yml --cleanup  # also delete the lab directory (clab-routing-lab/)
 ```
 
 All lab state lives in the containers, so the next deploy starts fresh
 either way. If a failed deploy left containers behind:
 
 ```
-sudo docker rm -f $(sudo docker ps -aq --filter label=containerlab=course)
+sudo docker rm -f $(sudo docker ps -aq --filter label=containerlab=routing-lab)
 ```
 
 To also free the disk space of the lab's images (about 2 GB; other labs may
@@ -98,9 +99,9 @@ The host tools from `setup-host.sh` stay installed. To stop link capture
 | Path | What |
 |------|------|
 | `LABS.md` | student handbook: the network, the tools, Labs 1-5 |
-| `course.clab.yml` | the containerlab topology (lab name `course`) |
-| `course.clab.yml.annotations.json` | web UI layout of the topology |
-| `course.clab.md` | lab guide shown in the web UI's Guide tab |
+| `routing-lab.clab.yml` | the containerlab topology (lab name `routing-lab`) |
+| `routing-lab.clab.yml.annotations.json` | web UI layout of the topology |
+| `routing-lab.clab.md` | lab guide shown in the web UI's Guide tab |
 | `configs/` | router start configs, provider (internet) configs, edge firewall |
 | `services/` | site servers, business apps, DNS, traffic, Zabbix provisioning, looking glass, uptime monitor, self-check |
 | `scripts/` | host setup, deploy, router reset, IPv6 switch |

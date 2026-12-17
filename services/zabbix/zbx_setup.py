@@ -7,7 +7,7 @@ Makes a plain deploy (containerlab web UI or CLI) a complete start position:
 2. provisions Zabbix through its API (provision.py)
 Then it idles, so the node shows as running. Idempotent: safe on redeploy.
 
-Env: ZBX_CONTAINER (clab-course-zbx-server), ZBX_URL (http://172.20.20.102:8080)
+Env: ZBX_CONTAINER (clab-routing-lab-zbx-server), ZBX_URL (http://172.20.20.102:8080)
 Stdlib only. Docker client follows services/looking-glass/lg.py.
 """
 import http.client
@@ -20,7 +20,7 @@ import time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import provision  # noqa: E402
 
-ZBX = os.environ.get("ZBX_CONTAINER", "clab-course-zbx-server")
+ZBX = os.environ.get("ZBX_CONTAINER", "clab-routing-lab-zbx-server")
 URL = os.environ.get("ZBX_URL", "http://172.20.20.102:8080")
 
 # in-band addressing of the Zabbix server

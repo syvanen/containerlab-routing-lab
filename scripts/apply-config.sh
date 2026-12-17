@@ -7,7 +7,7 @@
 # Router config only: NAT/firewall on hq (nftables) is not touched.
 set -euo pipefail
 MODE="${1:-start}"
-LAB=course
+LAB=routing-lab
 cd "$(dirname "$0")/.."   # the lab directory
 
 push_frr() {  # node file   (full config, replaces running config)

@@ -6,7 +6,7 @@
 # Run in Lab 5 when the lab text tells you to.
 set -euo pipefail
 case "${1:-}" in on|off) ;; *) echo "usage: $0 on|off"; exit 1 ;; esac
-LAB=course
+LAB=routing-lab
 if [ "$1" = on ]; then
   sudo docker exec "clab-$LAB-dns" touch /run/ipv6-live
 else

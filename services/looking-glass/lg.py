@@ -7,7 +7,7 @@ socket. No free-form commands; arguments must be valid IPv4/IPv6 addresses or
 prefixes (the address family of the argument picks the BGP/RIB table).
 
 Env:
-  LG_ROUTERS  "isp=clab-course-isp,isp2=clab-course-isp2,transit=clab-course-transit"
+  LG_ROUTERS  "isp=clab-routing-lab-isp,isp2=clab-routing-lab-isp2,transit=clab-routing-lab-transit"
   LG_PORT     8000
 Stdlib only.
 """
@@ -23,7 +23,7 @@ from urllib.parse import parse_qs, urlparse
 
 ROUTERS = dict(
     item.split("=", 1)
-    for item in os.environ.get("LG_ROUTERS", "isp=clab-course-isp").split(",")
+    for item in os.environ.get("LG_ROUTERS", "isp=clab-routing-lab-isp").split(",")
     if "=" in item
 )
 PORT = int(os.environ.get("LG_PORT", "8000"))

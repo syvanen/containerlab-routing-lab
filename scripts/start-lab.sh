@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # CLI alternative to deploying from the web UI: deploy, then wait until the
 # zbx-setup node has configured Zabbix.
-# Usage: scripts/start-lab.sh [topology file]   (default course.clab.yml)
+# Usage: scripts/start-lab.sh [topology file]   (default routing-lab.clab.yml)
 set -euo pipefail
 cd "$(dirname "$0")/.."   # the lab directory
-LAB=course
-TOPO="${1:-course.clab.yml}"
+LAB=routing-lab
+TOPO="${1:-routing-lab.clab.yml}"
 
 sudo containerlab deploy -t "$TOPO" --reconfigure
 

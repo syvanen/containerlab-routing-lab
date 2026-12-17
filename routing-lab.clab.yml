@@ -28,12 +28,12 @@
 # Company public space: 192.0.2.0/24 (PAT on hq, DMZ 192.0.2.64/27) and 2001:db8:1::/48.
 #
 # 1) Deploy (web UI or containerlab deploy). Routers boot in the static start state,
-#    the zbx-setup node configures Zabbix (docker logs clab-course-zbx-setup).
+#    the zbx-setup node configures Zabbix (docker logs clab-routing-lab-zbx-setup).
 # 2) scripts/start-lab.sh   CLI alternative: deploy and wait until Zabbix is ready
 # 3) scripts/apply-config.sh start   reset the three company routers to the start state
 # 4) Zabbix :8080 (Admin / zabbix)   Looking glass :8081   Gatus :8082
 
-name: course
+name: routing-lab
 
 mgmt:
   network: clab          # containerlab default mgmt network (172.20.20.0/24)
@@ -203,7 +203,7 @@ topology:
       ports:
         - 8081:8000
       env:
-        LG_ROUTERS: isp=clab-course-isp,isp2=clab-course-isp2,transit=clab-course-transit
+        LG_ROUTERS: isp=clab-routing-lab-isp,isp2=clab-routing-lab-isp2,transit=clab-routing-lab-transit
       binds:
         - services/looking-glass:/lg:ro
         - /var/run/docker.sock:/var/run/docker.sock
@@ -596,7 +596,7 @@ topology:
       mgmt-ipv4: 172.20.20.103
       env:
         PYTHONUNBUFFERED: "1"
-        ZBX_CONTAINER: clab-course-zbx-server
+        ZBX_CONTAINER: clab-routing-lab-zbx-server
         ZBX_URL: http://172.20.20.102:8080
       binds:
         - services/zabbix:/z:ro
